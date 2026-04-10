@@ -1,10 +1,15 @@
 :root {
-    --primary: #00b7af;
-    --dark: #10181f;
-    --light: #ffffff;
-    --secondary: #6a7071;
     --overlay: rgba(16, 24, 31, 0.7);
     --card-bg: rgba(255, 255, 255, 0.08);
+}
+
+#app-container {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+#app-container.loaded {
+    opacity: 1;
 }
 
 * {

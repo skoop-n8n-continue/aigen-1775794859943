@@ -1,43 +1,120 @@
 {
-  "hotelName": "GRAND LUMIÈRE",
-  "guestName": "Mr. Raul Jung",
-  "location": "Paris, FR",
-  "weatherUnit": "F",
-  "backgroundUrl": "https://skoop-dev-code-agent.s3.us-east-1.amazonaws.com/n8n-continue%2Faigen-1775181193876%2Fassets%2Fhotel_background-1775181257329.png",
-  "navItems": [
-    {"label": "Home", "active": true},
-    {"label": "Dining", "active": false},
-    {"label": "Concierge", "active": false},
-    {"label": "TV Guide", "active": false},
-    {"label": "Room Service", "active": false}
-  ],
-  "tvGuide": [
-    {"channel": "CH 04", "show": "CNN International News", "status": "LIVE"},
-    {"channel": "CH 12", "show": "The Grand Tour", "time": "14:30"},
-    {"channel": "CH 28", "show": "Premier League: Chelsea vs Arsenal", "time": "16:00"}
-  ],
-  "attraction": {
-    "title": "Local Attractions",
-    "name": "The Louvre Museum",
-    "description": "World's largest art museum, a 10-minute walk.",
-    "imageUrl": "https://skoop-dev-code-agent.s3.us-east-1.amazonaws.com/n8n-continue%2Faigen-1775181193876%2Fassets%2Fattraction-1775181325114.png"
-  },
-  "restaurant": {
-    "title": "Nearby Dining",
-    "name": "L'Ambroisie",
-    "description": "Exquisite 3-Michelin star French cuisine.",
-    "imageUrl": "https://skoop-dev-code-agent.s3.us-east-1.amazonaws.com/n8n-continue%2Faigen-1775181193876%2Fassets%2Frestaurant-1775181301709.png"
-  },
-  "roomService": {
-    "title": "Room Service",
-    "description": "Craving a midnight snack? View our curated menu.",
-    "buttonLabel": "Order Now",
-    "imageUrl": "https://skoop-dev-code-agent.s3.us-east-1.amazonaws.com/n8n-continue%2Faigen-1775181193876%2Fassets%2Froom_service-1775181280521.png"
-  },
-  "colors": {
-    "primary": "#00b7af",
-    "dark": "#10181f",
-    "light": "#ffffff",
-    "secondary": "#6a7071"
+  "app_id": "aigen-1775794859943",
+  "document_version": 1,
+  "sections": {
+    "app_settings": {
+      "primary_color": { "type": "color", "label": "Primary Color", "value": "#00b7af" },
+      "dark_color": { "type": "color", "label": "Dark Color", "value": "#10181f" },
+      "light_color": { "type": "color", "label": "Light Color", "value": "#ffffff" },
+      "secondary_color": { "type": "color", "label": "Secondary Color", "value": "#6a7071" },
+      "background_image": {
+        "type": "file",
+        "label": "Background Image",
+        "value": "assets/hotel_bg_a1b2c3.png",
+        "meta": { "accepted_formats": ["png", "jpg", "webp"], "path": "assets/" }
+      },
+      "weather_unit": {
+        "type": "enum",
+        "label": "Weather Unit",
+        "value": "F",
+        "meta": { "options": ["F", "C"] }
+      }
+    },
+    "guest_info": {
+      "guest_name": { "type": "text", "label": "Guest Name", "value": "Mr. Raul Jung" },
+      "hotel_name": { "type": "text", "label": "Hotel Name", "value": "GRAND LUMIÈRE" },
+      "location": { "type": "text", "label": "Location", "value": "Paris, FR" }
+    },
+    "nav_items": {
+      "type": "collection",
+      "label": "Navigation Items",
+      "item_schema": {
+        "id": { "type": "text", "label": "ID" },
+        "label": { "type": "text", "label": "Label" },
+        "active": { "type": "boolean", "label": "Is Active" }
+      },
+      "value": [
+        { "id": "nav_n1o2p3", "label": "Home", "active": true },
+        { "id": "nav_q4r5s6", "label": "Dining", "active": false },
+        { "id": "nav_t7u8v9", "label": "Concierge", "active": false },
+        { "id": "nav_w0x1y2", "label": "TV Guide", "active": false },
+        { "id": "nav_z3a4b5", "label": "Room Service", "active": false }
+      ]
+    },
+    "tv_guide": {
+      "type": "collection",
+      "label": "TV Guide",
+      "item_schema": {
+        "id": { "type": "text", "label": "ID" },
+        "channel": { "type": "text", "label": "Channel" },
+        "show": { "type": "text", "label": "Show Name" },
+        "status": { "type": "text", "label": "Status/Time" },
+        "is_live": { "type": "boolean", "label": "Is Live" }
+      },
+      "value": [
+        { "id": "tv_c1d2e3", "channel": "CH 04", "show": "CNN International News", "status": "LIVE", "is_live": true },
+        { "id": "tv_f4g5h6", "channel": "CH 12", "show": "The Grand Tour", "status": "14:30", "is_live": false },
+        { "id": "tv_i7j8k9", "channel": "CH 28", "show": "Premier League: Chelsea vs Arsenal", "status": "16:00", "is_live": false }
+      ]
+    },
+    "attractions": {
+      "type": "collection",
+      "label": "Local Attractions",
+      "item_schema": {
+        "id": { "type": "text", "label": "ID" },
+        "title": { "type": "text", "label": "Section Title" },
+        "name": { "type": "text", "label": "Attraction Name" },
+        "description": { "type": "textarea", "label": "Description" },
+        "image": {
+          "type": "file",
+          "label": "Image",
+          "meta": { "accepted_formats": ["jpg", "png", "webp"], "path": "assets/" }
+        }
+      },
+      "value": [
+        {
+          "id": "attr_l1m2n3",
+          "title": "Local Attractions",
+          "name": "The Louvre Museum",
+          "description": "World's largest art museum, a 10-minute walk.",
+          "image": "assets/attraction_d4e5f6.png"
+        }
+      ]
+    },
+    "restaurants": {
+      "type": "collection",
+      "label": "Dining",
+      "item_schema": {
+        "id": { "type": "text", "label": "ID" },
+        "title": { "type": "text", "label": "Section Title" },
+        "name": { "type": "text", "label": "Restaurant Name" },
+        "description": { "type": "textarea", "label": "Description" },
+        "image": {
+          "type": "file",
+          "label": "Image",
+          "meta": { "accepted_formats": ["jpg", "png", "webp"], "path": "assets/" }
+        }
+      },
+      "value": [
+        {
+          "id": "rest_o4p5q6",
+          "title": "Nearby Dining",
+          "name": "L'Ambroisie",
+          "description": "Exquisite 3-Michelin star French cuisine.",
+          "image": "assets/restaurant_g7h8i9.png"
+        }
+      ]
+    },
+    "room_service": {
+      "title": { "type": "text", "label": "Section Title", "value": "Room Service" },
+      "description": { "type": "textarea", "label": "Description", "value": "Craving a midnight snack? View our curated menu." },
+      "button_label": { "type": "text", "label": "Button Label", "value": "Order Now" },
+      "image": {
+        "type": "file",
+        "label": "Image",
+        "value": "assets/room_service_j1k2l3.png",
+        "meta": { "accepted_formats": ["jpg", "png", "webp"], "path": "assets/" }
+      }
+    }
   }
 }

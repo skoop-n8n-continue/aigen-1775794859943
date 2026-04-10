@@ -1,42 +1,62 @@
 let appData = null;
 
 document.addEventListener('DOMContentLoaded', () => {
-    fetchData();
+    init();
     updateDateTime();
     setInterval(updateDateTime, 1000);
 });
 
-async function fetchData() {
-    try {
-        const response = await fetch('data.json', { cache: 'no-store' });
-        appData = await response.json();
-        applyData();
-    } catch (error) {
-        console.error('Error fetching data:', error);
-    }
+async function loadAppData() {
+  try {
+    const response = await fetch('data.json');
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Failed to load app data:', error);
+    return null;
+  }
+}
+
+async function init() {
+    appData = await loadAppData();
+    if (!appData) return;
+
+    applyData();
+
+    // Reveal the app
+    document.getElementById('app-container').classList.add('loaded');
 }
 
 function applyData() {
-    if (!appData) return;
+    if (!appData || !appData.sections) return;
+
+    const settings = appData.sections.app_settings;
+    const guestInfo = appData.sections.guest_info;
 
     // Apply colors
-    if (appData.colors) {
-        document.documentElement.style.setProperty('--primary', appData.colors.primary);
-        document.documentElement.style.setProperty('--dark', appData.colors.dark);
-        document.documentElement.style.setProperty('--light', appData.colors.light);
-        document.documentElement.style.setProperty('--secondary', appData.colors.secondary);
+    if (settings) {
+        document.documentElement.style.setProperty('--primary', settings.primary_color?.value || '#00b7af');
+        document.documentElement.style.setProperty('--dark', settings.dark_color?.value || '#10181f');
+        document.documentElement.style.setProperty('--light', settings.light_color?.value || '#ffffff');
+        document.documentElement.style.setProperty('--secondary', settings.secondary_color?.value || '#6a7071');
+
+        if (settings.background_image?.value) {
+            document.getElementById('background-overlay').style.backgroundImage = `url('${settings.background_image.value}')`;
+        }
     }
 
     // Apply text and images
-    document.getElementById('hotel-logo-text').innerHTML = appData.hotelName.replace(' ', '<br>');
-    document.getElementById('guest-name').textContent = appData.guestName;
-    document.getElementById('weather-location').textContent = appData.location;
-    document.getElementById('background-overlay').style.backgroundImage = `url('${appData.backgroundUrl}')`;
+    if (guestInfo) {
+        document.getElementById('hotel-logo-text').innerHTML = (guestInfo.hotel_name?.value || 'HOTEL').replace(' ', '<br>');
+        document.getElementById('guest-name').textContent = guestInfo.guest_name?.value || '';
+        document.getElementById('weather-location').textContent = guestInfo.location?.value || '';
+    }
 
     // Nav Items
+    const navItems = appData.sections.nav_items?.value || [];
     const navContainer = document.getElementById('nav-items');
     navContainer.innerHTML = '';
-    appData.navItems.forEach(item => {
+    navItems.forEach(item => {
         const div = document.createElement('div');
         div.className = `nav-item ${item.active ? 'active' : ''}`;
         div.textContent = item.label;
@@ -44,39 +64,55 @@ function applyData() {
     });
 
     // TV Guide
-    document.getElementById('tv-guide-title').textContent = 'TV Guide';
+    const tvGuide = appData.sections.tv_guide?.value || [];
+    document.getElementById('tv-guide-title').textContent = appData.sections.tv_guide?.label || 'TV Guide';
     const tvList = document.getElementById('tv-list');
     tvList.innerHTML = '';
-    appData.tvGuide.forEach(item => {
+    tvGuide.forEach(item => {
         const div = document.createElement('div');
         div.className = 'tv-item';
-        if (item.status === 'LIVE') div.classList.add('playing');
+        if (item.is_live) div.classList.add('playing');
 
         div.innerHTML = `
             <span class="channel">${item.channel}</span>
             <span class="show">${item.show}</span>
-            <span class="${item.status === 'LIVE' ? 'time-status' : 'time'}">${item.status || item.time}</span>
+            <span class="${item.is_live ? 'time-status' : 'time'}">${item.status}</span>
         `;
         tvList.appendChild(div);
     });
 
     // Attraction
-    document.getElementById('attraction-title').textContent = appData.attraction.title;
-    document.getElementById('attraction-img').src = appData.attraction.imageUrl;
-    document.getElementById('attraction-name').textContent = appData.attraction.name;
-    document.getElementById('attraction-desc').textContent = appData.attraction.description;
+    const attractions = appData.sections.attractions?.value || [];
+    if (attractions.length > 0) {
+        const attraction = attractions[0];
+        document.getElementById('attraction-title').textContent = attraction.title || 'Local Attractions';
+        if (attraction.image) document.getElementById('attraction-img').src = attraction.image;
+        document.getElementById('attraction-name').textContent = attraction.name || '';
+        document.getElementById('attraction-desc').textContent = attraction.description || '';
+    } else {
+        document.querySelector('.attractions').style.display = 'none';
+    }
 
     // Restaurant
-    document.getElementById('restaurant-title').textContent = appData.restaurant.title;
-    document.getElementById('restaurant-img').src = appData.restaurant.imageUrl;
-    document.getElementById('restaurant-name').textContent = appData.restaurant.name;
-    document.getElementById('restaurant-desc').textContent = appData.restaurant.description;
+    const restaurants = appData.sections.restaurants?.value || [];
+    if (restaurants.length > 0) {
+        const restaurant = restaurants[0];
+        document.getElementById('restaurant-title').textContent = restaurant.title || 'Nearby Dining';
+        if (restaurant.image) document.getElementById('restaurant-img').src = restaurant.image;
+        document.getElementById('restaurant-name').textContent = restaurant.name || '';
+        document.getElementById('restaurant-desc').textContent = restaurant.description || '';
+    } else {
+        document.querySelector('.restaurants').style.display = 'none';
+    }
 
     // Room Service
-    document.getElementById('room-service-title').textContent = appData.roomService.title;
-    document.getElementById('room-service-img').src = appData.roomService.imageUrl;
-    document.getElementById('room-service-desc').textContent = appData.roomService.description;
-    document.getElementById('room-service-button').textContent = appData.roomService.buttonLabel;
+    const roomService = appData.sections.room_service;
+    if (roomService) {
+        document.getElementById('room-service-title').textContent = roomService.title?.value || 'Room Service';
+        if (roomService.image?.value) document.getElementById('room-service-img').src = roomService.image.value;
+        document.getElementById('room-service-desc').textContent = roomService.description?.value || '';
+        document.getElementById('room-service-button').textContent = roomService.button_label?.value || 'Order Now';
+    }
 
     // Initialize animations and dynamic elements
     updateWeather();
@@ -96,7 +132,7 @@ function updateDateTime() {
 function updateWeather() {
     const temps = [71, 72, 73, 70];
     const randomTemp = temps[Math.floor(Math.random() * temps.length)];
-    const unit = appData ? appData.weatherUnit : 'F';
+    const unit = (appData && appData.sections && appData.sections.app_settings?.weather_unit?.value) || 'F';
     document.getElementById('weather-temp').textContent = `${randomTemp}°${unit}`;
     document.getElementById('weather-desc').textContent = 'Partly Cloudy';
 }
@@ -126,6 +162,8 @@ function startCycleHighlight() {
         cycleCounter++;
         const sections = document.querySelectorAll('.grid-card');
         sections.forEach(s => s.style.borderColor = 'rgba(255, 255, 255, 0.1)');
-        sections[cycleCounter % sections.length].style.borderColor = 'rgba(0, 183, 175, 0.4)';
+        if (sections.length > 0) {
+            sections[cycleCounter % sections.length].style.borderColor = 'var(--primary)';
+        }
     }, 10000);
 }
